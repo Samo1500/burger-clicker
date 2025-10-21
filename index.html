@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Burger Centerpiece</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cal+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {}
+  }
+  </script>
+</head>
+<body>
+  <main class="stage">
+    <div class="upgrades-container">
+      <div class="upgrades">
+        <button id="upgrade-btn" class="upgrade" aria-label="Buy upgrade (cost 20)">Buy +1 (cost: 20)</button>
+        <button id="empower-btn" class="upgrade" aria-label="Hire Grandmom (cost: 25)">Hire Grandmom (cost: 25)</button>
+        <button id="hire-btn" class="upgrade" aria-label="Hire Fat Man (cost 150)">Hire Fat Man (cost: 150)</button>
+      </div>
+    </div>
+    <div id="score" class="score" aria-live="polite">Score: 0</div>
+    <!-- workers container: visible avatars will be placed around the burger -->
+    <div id="workers" class="workers" aria-hidden="true"></div>
+    <button id="burger-btn" class="burger" aria-label="Interactive burger">
+      <img src="burger.png" alt="A stylized burger" class="burger-img">
+      <span class="shadow" aria-hidden="true"></span>
+    </button>
+  </main>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

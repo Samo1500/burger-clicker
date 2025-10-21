@@ -1,0 +1,292 @@
+:root{
+  --bg: #ffffff;
+  --accent: #222;
+  --shadow: rgba(0,0,0,0.15);
+  --focus: 3px solid rgba(34,34,34,0.12);
+  font-family: "Cal Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    /* faint repeating arches (golden) */
+    radial-gradient(circle at 12% 20%, rgba(255,235,150,0.06) 0 8%, transparent 12%),
+    radial-gradient(circle at 50% 25%, rgba(255,235,150,0.05) 0 8%, transparent 12%),
+    radial-gradient(circle at 88% 20%, rgba(255,235,150,0.06) 0 8%, transparent 12%),
+    /* warm base */
+    linear-gradient(180deg, #fff7e6 0%, #fff4dd 100%),
+    /* subtle vertical red stripes (very low opacity) */
+    repeating-linear-gradient(90deg, rgba(204,0,0,0.06) 0 2px, transparent 2px 40px);
+  color:var(--accent);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+.stage{
+  min-height:100vh;
+  height:100vh; /* ensure full viewport so centering is exact */
+  display:grid;
+  place-items:center;
+  gap:16px;
+  padding:0; /* removed extra padding so burger is precisely centered */
+  position:relative;
+}
+
+/* Burger button centered and accessible */
+.burger{
+  --size:240px;
+  width:var(--size);
+  height:var(--size);
+  border:0;
+  background:transparent;
+  padding:0;
+  display:inline-grid;
+  place-items:center;
+  cursor:pointer;
+  border-radius:24px;
+  transition:transform 0ms, box-shadow 0ms;
+  will-change:transform;
+  outline:none;
+  position:relative;
+}
+
+/* subtle floating idle animation */
+.burger {
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+  100%{transform:translateY(0)}
+}
+
+/* image styling */
+.burger-img{
+  width:88%;
+  height:auto;
+  display:block;
+  user-select:none;
+  pointer-events:none;
+  filter:drop-shadow(0 10px 18px var(--shadow));
+  transition:transform 0ms;
+  transform-origin:center;
+}
+
+/* shadow under burger (separate so animation feels grounded) */
+.shadow{
+  position:absolute;
+  bottom:-6%;
+  width:64%;
+  height:14%;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,0.18), rgba(0,0,0,0.06) 60%, transparent 70%);
+  border-radius:50%;
+  transform:translateY(6px);
+  transition:transform 0ms, opacity 0ms;
+  opacity:0.95;
+  pointer-events:none;
+}
+
+/* hover/focus */
+.burger:hover .burger-img,
+.burger:focus .burger-img{
+  transform:scale(1.04);
+}
+.burger:active .burger-img{
+  transform: scale(0.95);
+  transition: transform 120ms cubic-bezier(.2,.9,.2,1);
+}
+.burger:focus{
+  box-shadow:var(--focus);
+}
+
+/* "bitten" state: clip-right bite mask using pseudo-element on image wrapper */
+.burger.bitten .burger-img{
+  transform: scale(0.92);
+  transition: transform 320ms;
+}
+.burger.bitten .shadow{
+  transform:translateY(12px) scale(.85);
+  opacity:0.75;
+}
+
+/* make a bite visual using an :after overlay mask on the img element */
+.burger-img {
+  position:relative;
+  border-radius:14px;
+}
+.burger-img::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  transition:clip-path 0ms;
+  /* default: no bite */
+  clip-path:circle(0% at 90% 40%);
+}
+/* when bitten, reveal bite-shaped transparency */
+.burger.bitten .burger-img::after{
+  /* create a jagged bite by combining circles */
+  clip-path: path('M0 0 H100 V100 H0 Z M74 28 C80 24 86 26 90 32 C96 38 98 46 94 52 C98 58 96 66 90 72 C86 78 80 80 74 76 C70 72 66 70 62 72 C58 74 54 76 50 74 C46 72 44 68 42 64 C40 60 38 56 40 52 C42 48 46 46 50 46 C54 46 58 48 62 48 C66 48 70 46 74 44 Z');
+  background:transparent;
+  mix-blend-mode:destination-out;
+}
+
+.workers{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:420px; /* area around burger where workers will appear (expanded) */
+  height:420px;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  z-index:9;
+}
+
+/* individual worker avatar */
+.worker{
+  position:absolute;
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  transform-origin:center;
+  transition:transform 300ms ease, opacity 300ms ease;
+  opacity:0;
+}
+
+/* simple avatar design (head + body) */
+.worker .avatar{
+  width:36px;
+  height:36px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:2px;
+}
+.worker .head{
+  width:14px;
+  height:14px;
+  background:#f2c9a0;
+  border-radius:50%;
+  box-shadow:0 1px 0 rgba(0,0,0,0.06) inset;
+}
+.worker .body{
+  width:18px;
+  height:12px;
+  background:#444;
+  border-radius:4px;
+}
+
+/* visible state */
+.worker.visible{
+  opacity:1;
+  transform:scale(1);
+}
+
+/* subtle idle bob for each worker */
+@keyframes worker-bob{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+  100%{transform:translateY(0)}
+}
+.worker.visible .avatar{animation:worker-bob 3.5s ease-in-out infinite;}
+
+/* small side-worker variant (appears to the right of the first worker) */
+.side-worker{
+  position:absolute;
+  width:36px;
+  height:36px;
+  display:grid;
+  place-items:center;
+  transform-origin:center;
+  transition:transform 300ms ease, opacity 300ms ease, left 300ms ease, top 300ms ease;
+  opacity:0;
+  z-index:9;
+}
+.side-worker .avatar{
+  width:28px;
+  height:28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:2px;
+}
+.side-worker .head{ width:12px; height:12px; background:#f2c9a0; border-radius:50%; box-shadow:0 1px 0 rgba(0,0,0,0.06) inset; }
+.side-worker .body{ width:14px; height:10px; background:#444; border-radius:4px; }
+/* show when visible */
+.side-worker.visible{ opacity:1; transform:scale(1); }
+
+.score{
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 220px); /* moved further up so score sits above the burger */
+  transform: translateX(-50%);
+  font-weight:700;
+  font-size:18px;
+  color:var(--accent);
+  background:transparent;
+  padding:6px 10px;
+  border-radius:8px;
+  pointer-events:none;
+  user-select:none;
+  z-index:10;
+}
+
+.upgrades-container{
+  position:absolute; /* make absolute so it sits under the centered burger */
+  left:50%;
+  top: calc(50% + 140px); /* place upgrades below the burger center */
+  transform:translateX(-50%);
+  width:auto;
+  display:flex;
+  justify-content:center;
+  margin-top:0; /* removed flow margin since it's positioned */
+  z-index:11;
+}
+.upgrades{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  align-items:center;
+}
+
+/* upgrade button visual redesign */
+.upgrade{
+  position:static;
+  left:auto;
+  right:auto;
+  top:auto;
+  margin:0;
+  z-index:11;
+  background:#fff;
+  border:1px solid rgba(34,34,34,0.06);
+  padding:10px 14px;
+  border-radius:12px;
+  font-weight:700;
+  cursor:pointer;
+  font-family: inherit;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+  transition: box-shadow 160ms ease, background 160ms;
+  display:inline-flex;
+  gap:10px;
+  align-items:center;
+  min-width:220px;
+  justify-content:center;
+}
+/* remove vertical movement on hover/active; keep subtle shadow change */
+.upgrade:hover:not(:disabled){ box-shadow: 0 12px 28px rgba(0,0,0,0.09); }
+.upgrade:active{ box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
+.upgrade:disabled{ opacity:0.5; cursor:not-allowed; box-shadow:none; }
+
+/* small accent pill showing cost visually using ::after */
+.upgrade::after{
+  content: attr(aria-label);
+  display:none;
+}
+
+.upgrade:disabled{opacity:0.5;cursor:not-allowed}
+.upgrade.bought{border-color:transparent;opacity:0.9}
